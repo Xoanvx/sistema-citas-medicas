@@ -1,5 +1,29 @@
-<main class="app-container">
-  <h1>Sistema de Citas Médicas</h1>
-  <app-paciente-registro></app-paciente-registro>
+<nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
+  <div class="container">
+    <span class="navbar-brand mb-0 h1">Sistema de Citas Médicas</span>
+  </div>
+</nav>
+
+<main class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <app-paciente-registro></app-paciente-registro>
+    </div>
+    <div class="col-lg-6">
+      <app-paciente-editar></app-paciente-editar>
+    </div>
+    <div class="col-12">
+      <app-paciente-buscar></app-paciente-buscar>
+    </div>
+    <div class="col-lg-6">
+      <app-cita-agendar></app-cita-agendar>
+    </div>
+    <div class="col-lg-6">
+      <app-cita-reprogramar></app-cita-reprogramar>
+    </div>
+    <div class="col-12">
+      <app-cita-filtro></app-cita-filtro>
+    </div>
+  </div>
 </main>
 <router-outlet />

@@ -1,45 +1,61 @@
-<section class="form-container">
-  <h2>Buscar Paciente por DNI</h2>
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Buscar Paciente por DNI</h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="buscarForm" (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="buscar-dni" class="form-label">DNI</label>
+        <input
+          id="buscar-dni"
+          type="text"
+          class="form-control"
+          formControlName="dni"
+          maxlength="8"
+          placeholder="Ej. 12345678"
+        />
+        @if (buscarForm.get('dni')?.touched && buscarForm.get('dni')?.invalid) {
+          <small class="text-danger">Ingrese un DNI numérico (hasta 8 dígitos).</small>
+        }
+      </div>
 
-  <form [formGroup]="buscarForm" (ngSubmit)="onSubmit()">
-    <div class="field">
-      <label for="buscar-dni">DNI</label>
-      <input id="buscar-dni" type="text" formControlName="dni" maxlength="8" placeholder="Ej. 12345678" />
-      @if (buscarForm.get('dni')?.touched && buscarForm.get('dni')?.invalid) {
-        <small class="error">Ingrese un DNI numérico (hasta 8 dígitos).</small>
-      }
+      <div class="d-flex gap-2 mb-3">
+        <button type="submit" class="btn btn-primary" [disabled]="buscarForm.invalid">
+          Buscar
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="limpiar()">
+          Limpiar
+        </button>
+      </div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-hover table-bordered mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Apellidos</th>
+            <th>DNI</th>
+            <th>Correo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pacientesFiltrados; track p.id) {
+            <tr>
+              <td>{{ p.id }}</td>
+              <td>{{ p.nombre }}</td>
+              <td>{{ p.apellidos || '-' }}</td>
+              <td>{{ p.dni }}</td>
+              <td>{{ p.correo }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center text-muted">No se encontraron pacientes.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-
-    <div class="actions">
-      <button type="submit" [disabled]="buscarForm.invalid">Buscar</button>
-      <button type="button" (click)="limpiar()">Limpiar</button>
-    </div>
-  </form>
-
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nombre</th>
-        <th>Apellidos</th>
-        <th>DNI</th>
-        <th>Correo</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (p of pacientesFiltrados; track p.id) {
-        <tr>
-          <td>{{ p.id }}</td>
-          <td>{{ p.nombre }}</td>
-          <td>{{ p.apellidos || '-' }}</td>
-          <td>{{ p.dni }}</td>
-          <td>{{ p.correo }}</td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="5">No se encontraron pacientes.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</section>
+  </div>
+</div>

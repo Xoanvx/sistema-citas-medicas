@@ -1,65 +1,76 @@
-<section class="form-container">
-  <h2>Filtrar Citas por Rango de Fechas</h2>
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Filtrar Citas por Rango de Fechas</h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="filtroForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="filtro-inicio" class="form-label">Desde</label>
+          <input id="filtro-inicio" type="date" class="form-control" formControlName="fechaInicio" />
+          @if (filtroForm.get('fechaInicio')?.touched && filtroForm.get('fechaInicio')?.invalid) {
+            <small class="text-danger">La fecha inicial es obligatoria.</small>
+          }
+        </div>
 
-  <form [formGroup]="filtroForm" (ngSubmit)="onSubmit()">
-    <div class="field">
-      <label for="filtro-inicio">Desde</label>
-      <input id="filtro-inicio" type="date" formControlName="fechaInicio" />
-      @if (filtroForm.get('fechaInicio')?.touched && filtroForm.get('fechaInicio')?.invalid) {
-        <small class="error">La fecha inicial es obligatoria.</small>
-      }
+        <div class="col-md-4 mb-3">
+          <label for="filtro-fin" class="form-label">Hasta</label>
+          <input id="filtro-fin" type="date" class="form-control" formControlName="fechaFin" />
+          @if (filtroForm.get('fechaFin')?.touched && filtroForm.get('fechaFin')?.invalid) {
+            <small class="text-danger">La fecha final es obligatoria.</small>
+          }
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label for="filtro-paciente" class="form-label">ID del Paciente (opcional)</label>
+          <input id="filtro-paciente" type="number" class="form-control" formControlName="pacienteId" min="1" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary mb-3" [disabled]="filtroForm.invalid">
+        Filtrar
+      </button>
+    </form>
+
+    @if (mensaje) {
+      <div class="alert alert-success mb-3">{{ mensaje }}</div>
+    }
+
+    <div class="table-responsive">
+      <table class="table table-striped table-hover table-bordered mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Paciente ID</th>
+            <th>Médico ID</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of citasFiltradas; track c.id) {
+            <tr>
+              <td>{{ c.id }}</td>
+              <td>{{ c.pacienteId }}</td>
+              <td>{{ c.medicoId }}</td>
+              <td>{{ c.fecha || '-' }}</td>
+              <td>{{ c.hora || '-' }}</td>
+              <td>{{ c.estado }}</td>
+              <td>
+                <button type="button" class="btn btn-danger btn-sm" (click)="anularCita(c.id)">
+                  Anular
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-muted">No hay citas en el rango seleccionado.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-
-    <div class="field">
-      <label for="filtro-fin">Hasta</label>
-      <input id="filtro-fin" type="date" formControlName="fechaFin" />
-      @if (filtroForm.get('fechaFin')?.touched && filtroForm.get('fechaFin')?.invalid) {
-        <small class="error">La fecha final es obligatoria.</small>
-      }
-    </div>
-
-    <div class="field">
-      <label for="filtro-paciente">ID del Paciente (opcional)</label>
-      <input id="filtro-paciente" type="number" formControlName="pacienteId" min="1" />
-    </div>
-
-    <button type="submit" [disabled]="filtroForm.invalid">Filtrar</button>
-  </form>
-
-  @if (mensaje) {
-    <p class="success">{{ mensaje }}</p>
-  }
-
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Paciente ID</th>
-        <th>Médico ID</th>
-        <th>Fecha</th>
-        <th>Hora</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (c of citasFiltradas; track c.id) {
-        <tr>
-          <td>{{ c.id }}</td>
-          <td>{{ c.pacienteId }}</td>
-          <td>{{ c.medicoId }}</td>
-          <td>{{ c.fecha || '-' }}</td>
-          <td>{{ c.hora || '-' }}</td>
-          <td>{{ c.estado }}</td>
-          <td>
-            <button type="button" (click)="anularCita(c.id)">Anular</button>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="7">No hay citas en el rango seleccionado.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</section>
+  </div>
+</div>

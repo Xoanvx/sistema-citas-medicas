@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -12,15 +12,16 @@ import { HttpClient } from '@angular/common/http';
 export class CitaAgendar {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private apiUrl = 'http://localhost:8080/api/citas';
 
-  mensaje = '';
-  error = '';
+  mensaje = signal('');
+  error = signal('');
 
   citaForm: FormGroup = this.fb.group({
     fecha: ['', [Validators.required]],
     hora: ['', [Validators.required]],
-    medicoId: [null, [Validators.required, Validators.min(1)]],
+    medicoId: ['', [Validators.required]],
     pacienteId: [null, [Validators.required, Validators.min(1)]],
   });
 
@@ -30,16 +31,31 @@ export class CitaAgendar {
       return;
     }
 
-    this.mensaje = '';
-    this.error = '';
+    this.mensaje.set('');
+    this.error.set('');
 
-    this.http.post(this.apiUrl, this.citaForm.value).subscribe({
+    const { fecha, hora, medicoId, pacienteId } = this.citaForm.value;
+    const payload = {
+      fecha,
+      hora,
+      medicoId: Number(medicoId),
+      pacienteId: Number(pacienteId),
+    };
+
+    this.http.post(this.apiUrl, payload).subscribe({
       next: () => {
-        this.mensaje = 'Cita médica agendada correctamente.';
-        this.citaForm.reset();
+        this.mensaje.set('Cita médica agendada correctamente.');
+        this.citaForm.reset({
+          fecha: '',
+          hora: '',
+          medicoId: '',
+          pacienteId: null,
+        });
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.error = 'No se pudo agendar la cita médica.';
+        this.error.set('No se pudo agendar la cita médica.');
+        this.cdr.markForCheck();
       },
     });
   }
