@@ -1,26 +1,18 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { PacienteRegistro } from './paciente-registro/paciente-registro';
-import { PacienteEditar } from './paciente-editar/paciente-editar';
-import { PacienteBuscar } from './paciente-buscar/paciente-buscar';
-import { CitaAgendar } from './cita-agendar/cita-agendar';
-import { CitaReprogramar } from './cita-reprogramar/cita-reprogramar';
-import { CitaFiltro } from './cita-filtro/cita-filtro';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { SesionService } from './servicios/sesion.service';
 
 @Component({
   selector: 'app-root',
-  imports: [
-    RouterOutlet,
-    PacienteRegistro,
-    PacienteEditar,
-    PacienteBuscar,
-    CitaAgendar,
-    CitaReprogramar,
-    CitaFiltro,
-  ],
+  imports: [RouterOutlet, RouterLink],
   templateUrl: './app.html',
-  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('Sistema de Citas Médicas');
+  readonly sesion = inject(SesionService);
+  private readonly router = inject(Router);
+
+  salir(): void {
+    this.sesion.salir();
+    void this.router.navigate(['/acceso']);
+  }
 }

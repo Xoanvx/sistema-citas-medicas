@@ -1,40 +1,48 @@
 package pe.edu.utp.citasmedicas.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "pacientes")
+@Table(name = "pacientes", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_pacientes_correo", columnNames = "correo"),
+        @UniqueConstraint(name = "uk_pacientes_dni", columnNames = "dni")
+})
 public class Paciente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String nombre;
+
+    @Column(nullable = false)
     private String apellidos;
+
+    @Column(nullable = false)
     private String dni;
+
+    @Column(nullable = false)
     private String correo;
+
+    @Column(name = "contrasena_hash", nullable = false)
+    private String contrasenaHash;
 
     public Paciente() {
     }
 
-    public Paciente(Long id, String nombre, String dni, String correo) {
-        this.id = id;
-        this.nombre = nombre;
-        this.dni = dni;
-        this.correo = correo;
-    }
-
-    public Paciente(Long id, String nombre, String apellidos, String dni, String correo) {
-        this.id = id;
+    public Paciente(String nombre, String apellidos, String dni, String correo, String contrasenaHash) {
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.dni = dni;
         this.correo = correo;
+        this.contrasenaHash = contrasenaHash;
     }
 
     public Long getId() {
@@ -75,5 +83,13 @@ public class Paciente {
 
     public void setCorreo(String correo) {
         this.correo = correo;
+    }
+
+    public String getContrasenaHash() {
+        return contrasenaHash;
+    }
+
+    public void setContrasenaHash(String contrasenaHash) {
+        this.contrasenaHash = contrasenaHash;
     }
 }

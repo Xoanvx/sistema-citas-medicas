@@ -1,0 +1,118 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Mis citas</h1>
+  <span class="text-body-secondary">Atención de lunes a sábado, de 9:00 am a 9:30 pm</span>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5">{{ citaReprogramar() ? 'Reprogramar cita' : 'Agendar cita' }}</h2>
+
+    @if (mensaje()) {
+      <div class="alert alert-success">{{ mensaje() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <form [formGroup]="formulario">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label" for="medico">Médico</label>
+          <select id="medico" class="form-select" formControlName="medicoId">
+            @for (medico of medicos(); track medico.id) {
+              <option [value]="medico.id">{{ medico.nombre }} - {{ medico.especialidad }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fecha">Fecha</label>
+          <input id="fecha" type="date" class="form-control" formControlName="fecha" [min]="hoy" [max]="finMes">
+        </div>
+        <div class="col-md-3">
+          @if (citaReprogramar()) {
+            <button type="button" class="btn btn-outline-secondary w-100" (click)="citaReprogramar.set(null); cargarHorarios()">
+              Cancelar reprogramación
+            </button>
+          }
+        </div>
+      </div>
+    </form>
+
+    <div class="mt-4">
+      <h3 class="h6">Horarios disponibles</h3>
+      @if (horarios().length > 0) {
+        <div class="d-flex flex-wrap gap-2">
+          @for (hora of horarios(); track hora) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.btn-primary]="horaSeleccionada() === hora"
+              [class.btn-outline-primary]="horaSeleccionada() !== hora"
+              (click)="seleccionar(hora)">
+              {{ formatearHora(hora) }}
+            </button>
+          }
+        </div>
+      } @else if (!esDomingo() && !error()) {
+        <p class="text-body-secondary mb-0">No hay horarios disponibles para este día</p>
+      }
+    </div>
+
+    <button type="button" class="btn btn-success mt-4" [disabled]="!horaSeleccionada()" (click)="confirmar()">
+      {{ citaReprogramar() ? 'Confirmar reprogramación' : 'Confirmar cita' }}
+    </button>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Mi historial</h2>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Médico</th>
+            <th>Estado</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cita of historial(); track cita.id) {
+            <tr>
+              <td>{{ cita.fecha }}</td>
+              <td>{{ formatearHora(cita.hora) }}</td>
+              <td>{{ cita.nombreMedico }}<br><small class="text-body-secondary">{{ cita.especialidad }}</small></td>
+              <td><span class="badge" [class]="claseEstado(cita.estado)">{{ etiquetaEstado(cita.estado) }}</span></td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-info" (click)="alternarDetalle(cita.id)">Ver</button>
+                @if (cita.estado === 'PROGRAMADA') {
+                  <button type="button" class="btn btn-sm btn-outline-primary ms-1" (click)="reprogramar(cita)">Reprogramar</button>
+                }
+              </td>
+            </tr>
+            @if (detalleAbierto() === cita.id) {
+              <tr>
+                <td colspan="5">
+                  @if (cita.estado === 'CANCELADA') {
+                    <p class="mb-0"><strong>Motivo de cancelación:</strong> {{ cita.motivoCancelacion }}</p>
+                  } @else if (cita.consulta) {
+                    <p class="mb-1"><strong>Diagnóstico:</strong> {{ cita.consulta.diagnostico }}</p>
+                    <p class="mb-0"><strong>Tratamiento:</strong> {{ cita.consulta.tratamiento || 'No indicado' }}</p>
+                  } @else {
+                    <p class="mb-0 text-body-secondary">Sin detalles registrados.</p>
+                  }
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center text-body-secondary">Aún no tiene citas registradas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

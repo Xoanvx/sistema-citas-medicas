@@ -1,7 +1,6 @@
 package pe.edu.utp.citasmedicas.security;
 
 import java.nio.charset.StandardCharsets;
-import java.security.Key;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -12,55 +11,37 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
+import java.security.Key;
+
 @Component
 public class JwtUtil {
 
     @Value("${jwt.secret}")
     private String claveSecreta;
 
-    @Value("${jwt.expiration}")
-    private Long tiempoExpiracion;
+    @Value("${jwt.expiration:28800000}")
+    private long tiempoExpiracion;
 
-    private Key obtenerClaveFirma() {
-        byte[] arregloBytes = this.claveSecreta.getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(arregloBytes);
-    }
-
-    public String generarToken(String username) {
-        long tiempoActual = System.currentTimeMillis();
-        Date fechaInicio = new Date(tiempoActual);
-        Date fechaFin = new Date(tiempoActual + this.tiempoExpiracion);
-
+    public String generarToken(Long id, String rol) {
+        long ahora = System.currentTimeMillis();
         return Jwts.builder()
-                .setSubject(username)
-                .setIssuedAt(fechaInicio)
-                .setExpiration(fechaFin)
-                .signWith(obtenerClaveFirma(), SignatureAlgorithm.HS256)
+                .setSubject(String.valueOf(id))
+                .claim("rol", rol)
+                .setIssuedAt(new Date(ahora))
+                .setExpiration(new Date(ahora + tiempoExpiracion))
+                .signWith(obtenerClave(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    public String obtenerUsername(String token) {
-        Claims cuerpo = Jwts.parserBuilder()
-                .setSigningKey(obtenerClaveFirma())
+    public Claims obtenerClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(obtenerClave())
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
-        return cuerpo.getSubject();
     }
 
-    public boolean validarToken(String token, String username) {
-        try {
-            String usuarioToken = obtenerUsername(token);
-            Claims cuerpo = Jwts.parserBuilder()
-                    .setSigningKey(obtenerClaveFirma())
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-            boolean noHaExpirado = cuerpo.getExpiration().after(new Date());
-            return usuarioToken.equals(username) && noHaExpirado;
-        } catch (Exception e) {
-            return false;
-        }
+    private Key obtenerClave() {
+        return Keys.hmacShaKeyFor(claveSecreta.getBytes(StandardCharsets.UTF_8));
     }
 }
-

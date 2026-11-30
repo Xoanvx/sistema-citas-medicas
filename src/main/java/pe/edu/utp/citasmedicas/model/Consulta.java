@@ -1,29 +1,39 @@
 package pe.edu.utp.citasmedicas.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "consultas")
+@Table(name = "consultas", uniqueConstraints = @UniqueConstraint(name = "uk_consultas_cita", columnNames = "cita_id"))
 public class Consulta {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long citaId;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cita_id", nullable = false, unique = true, foreignKey = @ForeignKey(name = "fk_consultas_cita"))
+    private Cita cita;
+
+    @Column(nullable = false)
     private String diagnostico;
+
     private String tratamiento;
 
     public Consulta() {
     }
 
-    public Consulta(Long id, Long citaId, String diagnostico, String tratamiento) {
-        this.id = id;
-        this.citaId = citaId;
+    public Consulta(Cita cita, String diagnostico, String tratamiento) {
+        this.cita = cita;
         this.diagnostico = diagnostico;
         this.tratamiento = tratamiento;
     }
@@ -36,12 +46,12 @@ public class Consulta {
         this.id = id;
     }
 
-    public Long getCitaId() {
-        return citaId;
+    public Cita getCita() {
+        return cita;
     }
 
-    public void setCitaId(Long citaId) {
-        this.citaId = citaId;
+    public void setCita(Cita cita) {
+        this.cita = cita;
     }
 
     public String getDiagnostico() {

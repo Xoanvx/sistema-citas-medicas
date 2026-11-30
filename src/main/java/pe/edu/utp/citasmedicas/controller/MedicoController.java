@@ -1,55 +1,27 @@
 package pe.edu.utp.citasmedicas.controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import pe.edu.utp.citasmedicas.model.Medico;
-import pe.edu.utp.citasmedicas.repository.MedicoRepository;
-
 import java.util.List;
-import java.util.Optional;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import pe.edu.utp.citasmedicas.dto.MedicoResumen;
+import pe.edu.utp.citasmedicas.service.CitaService;
 
 @RestController
-@RequestMapping({"/medicos", "/api/medicos"})
+@RequestMapping("/api/medicos")
 public class MedicoController {
 
-    private final MedicoRepository medicoRepository;
+    private final CitaService servicioCita;
 
-    public MedicoController(MedicoRepository medicoRepository) {
-        this.medicoRepository = medicoRepository;
+    public MedicoController(CitaService servicioCita) {
+        this.servicioCita = servicioCita;
     }
 
     @GetMapping
-    public ResponseEntity<List<Medico>> listarTodos() {
-        return ResponseEntity.ok(medicoRepository.findAll());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<Medico> buscarPorId(@PathVariable Long id) {
-        Optional<Medico> medico = medicoRepository.findById(id);
-        if (medico.isPresent()) {
-            return ResponseEntity.ok(medico.get());
-        }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-    }
-
-    @PostMapping
-    public ResponseEntity<Medico> crear(@RequestBody Medico medico) {
-        if (medico.getNombre() == null || medico.getNombre().trim().isEmpty() ||
-            medico.getColegiatura() == null || medico.getColegiatura().trim().isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-        Medico guardado = medicoRepository.save(medico);
-        return ResponseEntity.status(HttpStatus.CREATED).body(guardado);
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        if (medicoRepository.existsById(id)) {
-            medicoRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    public ResponseEntity<List<MedicoResumen>> listar() {
+        return ResponseEntity.ok(servicioCita.listarMedicos());
     }
 }
-

@@ -1,9 +1,17 @@
 package pe.edu.utp.citasmedicas.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 import java.time.LocalDate;
@@ -17,26 +25,36 @@ public class Cita {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long pacienteId;
-    private Long medicoId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "paciente_id", nullable = false, foreignKey = @ForeignKey(name = "fk_citas_paciente"))
+    private Paciente paciente;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "medico_id", nullable = false, foreignKey = @ForeignKey(name = "fk_citas_medico"))
+    private Medico medico;
+
+    @Column(nullable = false)
     private LocalDate fecha;
+
+    @Column(nullable = false)
     private LocalTime hora;
-    private String estado;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoCita estado;
+
+    @Column(name = "motivo_cancelacion")
+    private String motivoCancelacion;
+
+    @OneToOne(mappedBy = "cita", fetch = FetchType.LAZY)
+    private Consulta consulta;
 
     public Cita() {
     }
 
-    public Cita(Long id, Long pacienteId, Long medicoId, String estado) {
-        this.id = id;
-        this.pacienteId = pacienteId;
-        this.medicoId = medicoId;
-        this.estado = estado;
-    }
-
-    public Cita(Long id, Long pacienteId, Long medicoId, LocalDate fecha, LocalTime hora, String estado) {
-        this.id = id;
-        this.pacienteId = pacienteId;
-        this.medicoId = medicoId;
+    public Cita(Paciente paciente, Medico medico, LocalDate fecha, LocalTime hora, EstadoCita estado) {
+        this.paciente = paciente;
+        this.medico = medico;
         this.fecha = fecha;
         this.hora = hora;
         this.estado = estado;
@@ -50,20 +68,20 @@ public class Cita {
         this.id = id;
     }
 
-    public Long getPacienteId() {
-        return pacienteId;
+    public Paciente getPaciente() {
+        return paciente;
     }
 
-    public void setPacienteId(Long pacienteId) {
-        this.pacienteId = pacienteId;
+    public void setPaciente(Paciente paciente) {
+        this.paciente = paciente;
     }
 
-    public Long getMedicoId() {
-        return medicoId;
+    public Medico getMedico() {
+        return medico;
     }
 
-    public void setMedicoId(Long medicoId) {
-        this.medicoId = medicoId;
+    public void setMedico(Medico medico) {
+        this.medico = medico;
     }
 
     public LocalDate getFecha() {
@@ -82,11 +100,27 @@ public class Cita {
         this.hora = hora;
     }
 
-    public String getEstado() {
+    public EstadoCita getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoCita estado) {
         this.estado = estado;
+    }
+
+    public String getMotivoCancelacion() {
+        return motivoCancelacion;
+    }
+
+    public void setMotivoCancelacion(String motivoCancelacion) {
+        this.motivoCancelacion = motivoCancelacion;
+    }
+
+    public Consulta getConsulta() {
+        return consulta;
+    }
+
+    public void setConsulta(Consulta consulta) {
+        this.consulta = consulta;
     }
 }
